@@ -52,6 +52,9 @@ def main():
                 assert page.locator('#trail mark').first.inner_text()=='s'
                 page.locator('#trail button').nth(1).press('Enter')
                 assert page.locator('#rows tr').count()==1
+                assert page.locator('.scroll').evaluate('e=>e.scrollWidth<=e.clientWidth')
+                cells=page.locator('#rows td.wrap')
+                assert cells.first.bounding_box()['y'] < cells.last.bounding_box()['y']
                 assert page.locator('#rows td.wrap').all_inner_texts()==['http://www.bankofcanada.ca/','https://www.bankofcanada.ca/']
                 page.locator('#breakdown button[value="Protocol only"]').click()
                 assert page.locator('#rows tr').count()==17
