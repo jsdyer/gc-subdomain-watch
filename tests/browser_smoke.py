@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import os
 import shutil
 import tempfile
 import threading
@@ -24,7 +25,7 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
@@ -45,6 +46,27 @@ def main():
                 page.set_viewport_size({'width':390,'height':844})
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
                 page.screenshot(path=str(screenshots/'mobile.png'))
+                page.set_viewport_size({'width':320,'height':900})
+                page.goto(f'http://127.0.0.1:{server.server_port}/example-tool/?follow=Bank+of+Canada#history')
+                page.wait_for_selector('#trail mark')
+                assert page.locator('#trail mark').first.inner_text()=='s'
+                page.locator('#trail button').nth(1).press('Enter')
+                assert page.locator('#rows tr').count()==1
+                assert page.locator('#rows td.wrap').all_inner_texts()==['http://www.bankofcanada.ca/','https://www.bankofcanada.ca/']
+                page.locator('#breakdown button[value="Protocol only"]').click()
+                assert page.locator('#rows tr').count()==17
+                assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                page.locator('#picks button[value="Canada Post"]').click()
+                page.reload()
+                page.wait_for_selector('#trail li')
+                assert page.input_value('#institution')=='Canada Post'
+                page.select_option('#institution','Passport Program')
+                assert 'No entry' in page.locator('#trail li').first.inner_text()
+                page.select_option('#institution','Canada Revenue Agency')
+                assert 'same address' in page.inner_text('#meaning')
+                page.locator('#rows button').first.click()
+                assert page.input_value('#institution')==page.locator('#rows button').first.inner_text()
+                assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: project subpath, filters, source evidence, export and mobile layout")

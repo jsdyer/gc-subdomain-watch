@@ -5,8 +5,18 @@
 Compare the official web addresses of Canadian institutions across dated federal directories.
 
 <!-- coolcode:guide -->
-Compare the 2023 and current directory, then filter by destination changes. The two recorded dates bound the change. Each result links to the editions used, and the RSS feed carries observed changes.
+Follow the Bank of Canada and look for the extra letter in its link. Then try Canada Post, where the hostname itself changed. A directory edit cannot tell you when a website moved or started supporting HTTPS.
 <!-- /coolcode:guide -->
+
+## Follow one name
+
+[Bank of Canada](https://coolcode.ca/gc-subdomain-watch/?follow=Bank+of+Canada#history) · [Canada Post](https://coolcode.ca/gc-subdomain-watch/?follow=Canada+Post#history) · [Compare the 2025 and 2026 editions](https://coolcode.ca/gc-subdomain-watch/?from=2025-11-19&to=2026-11-19&mode=Protocol+only#compare)
+
+Select any name that appears in a saved edition. The timeline records the full address verbatim. Gold marks the middle of each new address after removing its longest common prefix and suffix with the preceding link. A deletion may leave nothing new to highlight. Use the adjacent-edition buttons to view the exact name in the table. A leading equals sign in the search box matches the full name. Clear it for ordinary partial matches. The comparison date range and name timeline are independent. The four starter names live in web/history.mjs. New names and dates automatically join the selection.
+
+Of 50 addresses edited under the same names between November 19, 2025 and November 19, 2026, 17 changed only between HTTP and HTTPS, 21 changed hostname and 12 had other edits on the same host. Count differences across the complete saved directories before searching. Added and removed names are counted separately. The CSV keeps the original six columns and appends the edit detail. The saved JSON is the dated evidence. A live link opens its destination today.
+
+The local DM Sans files include their SIL Open Font License in web/fonts/dmsans-OFL.txt. Run python3 tests/browser_smoke.py with Playwright and Chromium after building to verify the timeline and table. A main branch push runs the existing Pages deployment workflow.
 
 ## Editions and interpretation
 
